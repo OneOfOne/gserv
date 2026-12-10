@@ -12,9 +12,10 @@ import (
 	"sync"
 	"time"
 
+	"go.oneofone.dev/gserv/internal/acme"
+	"go.oneofone.dev/gserv/internal/acme/autocert"
+
 	"go.oneofone.dev/otk"
-	"golang.org/x/crypto/acme"
-	"golang.org/x/crypto/acme/autocert"
 	"golang.org/x/net/idna"
 )
 
@@ -191,7 +192,7 @@ func (s *Server) RunTLSAndAuto(ctx context.Context, certPairs []CertPair, opts *
 		MinVersion:               tls.VersionTLS12,
 		PreferServerCipherSuites: true,
 		CurvePreferences: []tls.CurveID{
-			tls.CurveP256,
+			tls.CurveP384,
 			tls.X25519, // Go 1.8 only
 		},
 		CipherSuites: []uint16{
