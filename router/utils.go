@@ -36,7 +36,7 @@ func splitPathToParts(p string) (pp string, rest []nodePart, num, stars int) {
 
 	pp = parts[0]
 	for _, part := range parts[1:] {
-		splitPathFn(part, '/', func(sp string, _, _ int) bool {
+		splitPathFn(part, func(sp string, _, _ int) bool {
 			switch c := sp[0]; c {
 			case '*':
 				stars++
@@ -53,10 +53,10 @@ func splitPathToParts(p string) (pp string, rest []nodePart, num, stars int) {
 	return pp, rest, num, stars
 }
 
-func splitPathFn(s string, sep uint8, fn func(p string, pidx, idx int) bool) bool {
+func splitPathFn(s string, fn func(p string, pidx, idx int) bool) bool {
 	pi, last := 0, 0
 	for i := 0; i < len(s); i++ {
-		if s[i] != sep {
+		if s[i] != '/' {
 			if i < len(s)-1 {
 				continue
 			}
@@ -75,20 +75,17 @@ func splitPathFn(s string, sep uint8, fn func(p string, pidx, idx int) bool) boo
 	return false
 }
 
-func revSplitPathFn(s string, sep uint8, fn func(p string, pidx, idx int) bool) bool {
+func revSplitPathFn(s string, fn func(p string, pidx, idx int) bool) bool {
 	pi, last := 0, len(s)
-	var ss string
 	for i := len(s) - 1; i > -1; i-- {
-		if s[i] != sep {
+		if s[i] != '/' {
 			continue
 		}
-		if ss = s[i:last]; ss != "" {
-			if fn(ss, pi, last) {
-				return true
-			}
-			last = i
-			pi++
+		if fn(s[i:last], pi, last) {
+			return true
 		}
+		last = i
+		pi++
 	}
 
 	return false
@@ -144,8 +141,6 @@ func cleanPath(p string) (_ string, modified bool) {
 		buf[0] = '/'
 	}
 
-	trailing := n > 2 && p[n-1] == '/'
-
 	// A bit more clunky without a 'lazybuf' like the path package, but the loop
 	// gets completely inlined (bufApp). So in contrast to the path package this
 	// loop has no expensive function calls (except 1x make)
@@ -154,10 +149,6 @@ func cleanPath(p string) (_ string, modified bool) {
 		switch {
 		case p[r] == '/':
 			// empty path element, trailing slash is added after the end
-			r++
-
-		case p[r] == '.' && r+1 == n:
-			trailing = true
 			r++
 
 		case p[r] == '.' && p[r+1] == '/':
@@ -198,12 +189,6 @@ func cleanPath(p string) (_ string, modified bool) {
 				r++
 			}
 		}
-	}
-
-	// re-append trailing slash
-	if trailing && w > 1 {
-		bufApp(&buf, p, w, '/')
-		w++
 	}
 
 	if buf == nil {

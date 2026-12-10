@@ -58,7 +58,7 @@ func (w *gzipRW) WriteHeader(status int) {
 
 func (w *gzipRW) Flush() {
 	w.ensureHeaders(http.StatusOK)
-	w.gz.Flush()
+	_ = w.gz.Flush()
 	w.ResponseWriter.(http.Flusher).Flush()
 }
 
@@ -68,6 +68,6 @@ func (w *gzipRW) Write(b []byte) (int, error) {
 }
 
 func (w *gzipRW) Reset() {
-	w.gz.Close()
+	_ = w.gz.Close()
 	gzPool.Put(w)
 }

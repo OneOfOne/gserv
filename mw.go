@@ -31,7 +31,7 @@ func LogRequests(logJSONRequests bool) Handler {
 			case http.MethodPost, http.MethodPut, http.MethodPatch:
 				var buf bytes.Buffer
 				_, _ = io.Copy(&buf, req.Body)
-				req.Body.Close()
+				_ = req.Body.Close()
 				req.Body = io.NopCloser(&buf)
 				j, _ := internal.Marshal(req.Header)
 				if ln := buf.Len(); ln > 0 {

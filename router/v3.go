@@ -220,13 +220,14 @@ func (r *Router) DisableRoute(method, path string, disabled bool) bool {
 //
 //  4. Return — the matched Route and its extracted Params, or nil if no route matched.
 func (r *Router) match(method, path string) (rn *Route, params *paramsWrapper) {
-	m := r.getMap(method, false)
 	var (
 		nn   []*Route
 		nsep int
+
+		m = r.getMap(method, false)
 	)
 
-	if !revSplitPathFn(path, '/', func(p string, pidx, idx int) bool {
+	if !revSplitPathFn(path, func(p string, pidx, idx int) bool {
 		if nn = m.get(path[:idx]); nn != nil {
 			path, nsep = path[idx:], pidx
 			return true
@@ -247,7 +248,7 @@ func (r *Router) match(method, path string) (rn *Route, params *paramsWrapper) {
 			break
 		}
 		if len(n.parts) == nsep {
-			if splitPathFn(path, '/', func(p string, pidx, idx int) bool {
+			if splitPathFn(path, func(p string, pidx, idx int) bool {
 				np := n.parts[pidx]
 				if np.Type() == ':' {
 					return false
@@ -270,7 +271,7 @@ func (r *Router) match(method, path string) (rn *Route, params *paramsWrapper) {
 	}
 
 	params = r.getParams()
-	splitPathFn(path, '/', func(p string, pidx, idx int) bool {
+	splitPathFn(path, func(p string, pidx, idx int) bool {
 		np := rn.parts[pidx]
 		switch np.Type() {
 		case ':':
