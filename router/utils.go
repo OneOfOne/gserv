@@ -211,7 +211,7 @@ func bufApp(buf *[]byte, s string, w int, c byte) {
 	(*buf)[w] = c
 }
 
-var routeCtxKey = struct{ int }{420}
+var routeCtxKey = struct{}{}
 
 func RouteFromRequest(r *http.Request) *Route {
 	rn, _ := r.Context().Value(routeCtxKey).(*Route)
